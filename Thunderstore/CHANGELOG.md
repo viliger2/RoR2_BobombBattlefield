@@ -1,4 +1,10 @@
 <details>
+<summary>1.3.0 </summary>
+
+* Fixed for HC.
+* Added a skin for Regigigas.
+</details>
+<details>
 <summary>1.2.1 </summary>
 
 * Royal Crown

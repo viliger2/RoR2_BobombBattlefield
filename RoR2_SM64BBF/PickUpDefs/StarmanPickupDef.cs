@@ -19,7 +19,7 @@ namespace SM64BBF.PickUpDefs
 
         public override string GetInternalName()
         {
-            return "MistPickupIndex.Starman";
+            return "MistPickupIndex.BBF_Starman";
         }
 
         public static void GenericPickupController_HandlePickupMessage(MonoMod.Cil.ILContext il)

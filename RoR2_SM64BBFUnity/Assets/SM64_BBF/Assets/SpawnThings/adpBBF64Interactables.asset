@@ -53,4 +53,26 @@ MonoBehaviour:
         _address: 851f234056d389b42822523d1be6a167
         _useDirectReference: 0
         _canLoadFromCatalog: 0
+    - dccs: {fileID: 11400000, guid: d6706a64f9214b144a4bd2c15fa1f1c3, type: 2}
+      familyDccs:
+        _asset: {fileID: 0}
+        _address: 
+        _useDirectReference: 0
+      weight: 1
+      requiredExpansions:
+      - _asset: {fileID: 0}
+        _address: 234e83997deed274291470be69e7662e
+        _useDirectReference: 0
+        _canLoadFromCatalog: 0
+    - dccs: {fileID: 11400000, guid: cef6ed834010ee14d8a844ea5304aedb, type: 2}
+      familyDccs:
+        _asset: {fileID: 0}
+        _address: 
+        _useDirectReference: 0
+      weight: 1
+      requiredExpansions:
+      - _asset: {fileID: 0}
+        _address: 61c8c007721744c4fa73c87e0c5d0e11
+        _useDirectReference: 0
+        _canLoadFromCatalog: 0
     includedIfNoConditionsMet: []

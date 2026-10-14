@@ -37,6 +37,8 @@ namespace SM64BBF
 
         public static ArtifactDef BobombOnDeath;
 
+        internal static ModdedSkinDefParams skinRegigigasKingBobomb;
+
         public struct MiscPickups
         {
             public static StarmanPickupDef Starman;
@@ -199,7 +201,7 @@ namespace SM64BBF
                     var cameraParams2 = KingBobomb.GetComponent<CameraTargetParams>();
                     cameraParams2.cameraParams = Addressables.LoadAssetAsync<CharacterCameraParams>("RoR2/Base/Common/ccpStandardHuge.asset").WaitForCompletion();
                     
-                    SM64BBF.RegigigasCompat.SetupKingBobombBody(KingBobomb, contentPack);
+                    SM64BBF.RegigigasCompat.SetupKingBobombBody(KingBobomb);
 
                     contentPack.bodyPrefabs.Add(new GameObject[] { KingBobomb });
                     //Log.Debug("added and setup RegigigasKingBobombBody");
@@ -230,6 +232,8 @@ namespace SM64BBF
                     RegigigasCompat.SetupSecondarySkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombEarthquake"));
                     RegigigasCompat.SetupUtilitySkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombSlam"));
                     RegigigasCompat.SetupSpecialSkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombRevenge"));
+
+                    RegigigasCompat.RegisterMissingEntityStates(contentPack);
                     ////Log.Debug("added and setup KingBobomb Skills");
                 }
                 //Log.Debug("loaded skillDefs");
@@ -277,6 +281,14 @@ namespace SM64BBF
                 contentPack.artifactDefs.Add(assets);
             }));
 
+            yield return LoadAllAssetsAsync(_assetsAssetBundle, progress, (Action<ModdedSkinDefParams[]>)((assets) =>
+            {
+                if (RegigigasCompat.enabled)
+                {
+                    skinRegigigasKingBobomb = assets.First(asset => asset.name == "sdRegigigasKingBobomb");
+                }
+            }));
+
             RegisterSounds(contentPack);
 
             contentPack.entityStateTypes.Add(new Type[] { typeof(SM64BBF.States.StarManState), typeof(States.BobombAcquireTargetState), typeof(States.BobombDeathState), typeof(States.BobombExplodeState), typeof(States.BobombSpawnState), typeof(States.BobombSuicideDeathState) });
@@ -293,7 +305,9 @@ namespace SM64BBF
             var bazaarSeerMaterial = UnityEngine.Object.Instantiate(Addressables.LoadAssetAsync<Material>("RoR2/Base/bazaar/matBazaarSeerWispgraveyard.mat").WaitForCompletion());
             bazaarSeerMaterial.mainTexture = SM64BBFPreviewSprite.texture;
             SM64BBFScene.previewTexture = SM64BBFPreviewSprite.texture;
+            SM64BBFScene.previewTextureReference = new AssetReferenceTexture("");
             SM64BBFScene.portalMaterial = bazaarSeerMaterial;
+            SM64BBFScene.portalMaterialReference = new AssetReferenceT<Material>("");
 
             // uncomment this if you don't want to use Wwise + Unity integration
             SetupMusic();

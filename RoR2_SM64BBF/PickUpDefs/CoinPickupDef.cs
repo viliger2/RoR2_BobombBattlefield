@@ -13,14 +13,14 @@ namespace SM64BBF.PickUpDefs
         public override void GrantPickup(ref PickupDef.GrantContext context)
         {
             context.body.healthComponent.HealFraction(healValue, default(ProcChainMask));
-            context.body.master.GiveMoney((uint)Run.instance.GetDifficultyScaledCost(moneyReward));
+            context.body.master.GiveMoney((uint)Run.instance.GetDifficultyScaledCost(moneyReward), false);
             context.shouldDestroy = true;
             context.shouldNotify = false;
         }
 
         public override string GetInternalName()
         {
-            return "MiscPickupIndex.Coin";
+            return "MiscPickupIndex.BBF_Coin";
         }
     }
 }

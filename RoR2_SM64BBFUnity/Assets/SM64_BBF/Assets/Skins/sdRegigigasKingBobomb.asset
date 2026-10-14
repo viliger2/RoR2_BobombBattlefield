@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1700571ee8870414cba6428619f93e25, type: 3}
+  m_Name: sdRegigigasKingBobomb
+  m_EditorClassIdentifier: 
+  useCatalog: 1
+  baseSkin:
+    m_AssetGUID: 
+    m_SubObjectName: 
+    m_SubObjectType: 
+  bodyPrefab:
+    m_AssetGUID: 
+    m_SubObjectName: 
+    m_SubObjectType: 
+  bodyPrefabNameCatalog: RegigigasPlayerBody
+  baseSkinCatalog: ROB_REGIGIGAS_BODY_MONSOON_SKIN_NAME
+  nameToken: SM64_BBF_KING_BOBOMB_BODY_NAME
+  icon: {fileID: 21300000, guid: fa1d196399066f645a2630d7e54aaefd, type: 3}
+  unlockable: {fileID: 11400000, guid: 3835f86259f54b0488ae439951a7675e, type: 2}
+  renderInfos:
+  - rendererName: meshRegigigas
+    material: {fileID: 2100000, guid: a924c8c8f59d8164f8fd69dcacd98de7, type: 2}
+    defaultShadowCastingMode: 1
+    ignoreOverlays: 0
+    hideOnDeath: 0
+    ignoresMaterialOverrides: 0
+  meshReplacements:
+  - rendererName: meshRegigigas
+    mesh: {fileID: 6655906064592143477, guid: ef401d13b0937bb4aabb783e6e89c244, type: 3}
+  gameObjectActivations:
+  - spawnPrefabOnModel: 1
+    parentGameObject: Armature/ROOT/base/pelvis/stomach
+    shouldActivate: 0
+    prefabAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    prefab: {fileID: 5125503845477590528, guid: 937f954fda3222f459403eef70d3ec1b, type: 3}
+    localPosition: {x: 0, y: 0.412, z: 0}
+    localRotation: {x: 0, y: 0, z: 0}
+    localScale: {x: 5.234, y: 5.234, z: 5.234}
+  - spawnPrefabOnModel: 1
+    parentGameObject: Armature/ROOT/base/thigh.l/calf.l
+    shouldActivate: 0
+    prefabAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    prefab: {fileID: 945441337093647855, guid: 0e36bed8b9b1f49448161e1365edbcf1, type: 3}
+    localPosition: {x: -0.005, y: 0.284, z: -0.033}
+    localRotation: {x: 0, y: 0, z: 0}
+    localScale: {x: 1.15, y: 1.15, z: 1.15}
+  - spawnPrefabOnModel: 1
+    parentGameObject: Armature/ROOT/base/thigh.r/calf.r
+    shouldActivate: 0
+    prefabAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    prefab: {fileID: 6637518007421390305, guid: caf56256e9202104089060d1fe5faa10, type: 3}
+    localPosition: {x: -0.007, y: 0.254, z: 0.016}
+    localRotation: {x: 0, y: 0, z: 0}
+    localScale: {x: 1.1499995, y: 1.1499994, z: 1.1499993}
+  - spawnPrefabOnModel: 1
+    parentGameObject: Armature/ROOT/base/pelvis/stomach/chest/clavicle.l/upperarm.l/lowerarm.l/hand.l
+    shouldActivate: 0
+    prefabAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    prefab: {fileID: 3597092318532026548, guid: 1e33113a7a52ac6488c00bcd4ac20d75, type: 3}
+    localPosition: {x: 0, y: 0.175, z: 0.01}
+    localRotation: {x: 0, y: 0, z: 0}
+    localScale: {x: 2.502, y: 2.5020027, z: 2.5019996}
+  - spawnPrefabOnModel: 1
+    parentGameObject: Armature/ROOT/base/pelvis/stomach/chest/clavicle.r/upperarm.r/lowerarm.r/hand.r
+    shouldActivate: 0
+    prefabAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    prefab: {fileID: 5514294507295760536, guid: aa3f3796e32fdeb46aee4787134e1a58, type: 3}
+    localPosition: {x: -0.018, y: 0.169, z: 0}
+    localRotation: {x: 0, y: 0, z: 0}
+    localScale: {x: 2.502, y: 2.502, z: 2.502}
+  - spawnPrefabOnModel: 1
+    parentGameObject: Armature/ROOT/base/pelvis/stomach/chest/clavicle.r/upperarm.r/lowerarm.r
+    shouldActivate: 0
+    prefabAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    prefab: {fileID: 2166186441874776940, guid: 21bda20f51783c140b2640234fcf1603, type: 3}
+    localPosition: {x: 0, y: 0.245, z: -0.021}
+    localRotation: {x: 0, y: 0, z: 0}
+    localScale: {x: 1.5, y: 1.5, z: 1.5}
+  - spawnPrefabOnModel: 1
+    parentGameObject: Armature/ROOT/base/pelvis/stomach/chest/clavicle.l/upperarm.l/lowerarm.l
+    shouldActivate: 0
+    prefabAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    prefab: {fileID: 8015504958795297996, guid: 24afc67a15332ab40b2031bf64d20cca, type: 3}
+    localPosition: {x: -0.022, y: 0.286, z: 0.003}
+    localRotation: {x: 0, y: 0, z: 0}
+    localScale: {x: 1.5, y: 1.5, z: 1.5}

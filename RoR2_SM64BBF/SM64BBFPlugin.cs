@@ -24,7 +24,7 @@ namespace SM64BBF
     [BepInDependency("com.rob.RegigigasMod", BepInDependency.DependencyFlags.SoftDependency)]
     public class SM64BBFPlugin : BaseUnityPlugin
     {
-        public const string Version = "1.2.1";
+        public const string Version = "1.3.0";
         public const string GUID = "com.Viliger.SM64BBF";
 
         public static SM64BBFPlugin instance;
@@ -61,8 +61,16 @@ namespace SM64BBF
             CharacterBody.onBodyInventoryChangedGlobal += CharacterBody_onBodyInventoryChangedGlobal;
             R2API.RecalculateStatsAPI.GetStatCoefficients += RecalculateStatsAPI_GetStatCoefficients;
             On.RoR2.CharacterMaster.TryReviveOnBodyDeath += MarioOneUpItemBehavior.CharacterMaster_TryReviveOnBodyDeath;
+            RoR2.ContentManagement.ContentManager.onContentPacksAssigned += ContentManager_onContentPacksAssigned;
         }
 
+        private void ContentManager_onContentPacksAssigned(HG.ReadOnlyArray<ReadOnlyContentPack> obj)
+        {
+            if (RegigigasCompat.enabled)
+            {
+                RegigigasCompat.CreateRegigigasSkin();
+            }
+        }
 
         private void CharacterBody_onBodyInventoryChangedGlobal(CharacterBody body)
         {

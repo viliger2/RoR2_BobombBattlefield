@@ -21,7 +21,7 @@ namespace SM64BBF.Content
             var assetsFolderFullPath = Path.Combine(Path.GetDirectoryName(typeof(ContentProvider).Assembly.Location), "assetbundles");
             assetDirectory = assetsFolderFullPath;
 
-            var musicFolderFullPath = Path.Combine(Path.GetDirectoryName(typeof(ContentProvider).Assembly.Location), "Audio");
+            var musicFolderFullPath = Path.Combine(Path.GetDirectoryName(typeof(ContentProvider).Assembly.Location), "Audio");  
             SM64BBFContent.LoadSoundBanks(musicFolderFullPath);
 
             AssetBundle scenesAssetBundle = null;

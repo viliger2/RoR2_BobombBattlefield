@@ -13,23 +13,15 @@
 		</PackageReference>
 		<PackageReference Include="BepInEx.Core" Version="5.4.21" />
 		<PackageReference Include="R2API.ArtifactCode" Version="1.0.1" />
-		<PackageReference Include="R2API.RecalculateStats" Version="1.6.5" />
-		<PackageReference Include="R2API.Sound" Version="1.0.2" />
+		<PackageReference Include="R2API.RecalculateStats" Version="*" />
+		<PackageReference Include="R2API.Sound" Version="*" />
 		<PackageReference Include="R2API.Director" Version="*" />
-		<PackageReference Include="R2API.Prefab" Version="1.1.1" />
-		<PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
-		<PackageReference Include="RiskOfRain2.GameLibs" Version="1.4.1-r.0" />
-		<PackageReference Include="MMHOOK.RoR2" Version="2025.12.9" NoWarn="NU1701" />
-		<PackageReference Include="RoR2BepInExPack" Version="1.41.0" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Reference Include="RegigigasMod">
-	    <HintPath>lib\RegigigasMod.dll</HintPath>
-	  </Reference>
-		<Reference Include="Decalicious">
-			<HintPath>lib\Decalicious.dll</HintPath>
-		</Reference>
+		<PackageReference Include="R2API.Prefab" Version="*" />
+		<PackageReference Include="rob-Regigigas" Version="1.7.0" />
+		<PackageReference Include="UnityEngine.Modules" Version="2021.3.45" />
+		<PackageReference Include="RiskOfRain2.GameLibs" Version="1.5.0-r.1" />
+		<PackageReference Include="MMHOOK.RoR2" Version="2026.10.8" NoWarn="NU1701" />
+		<PackageReference Include="RoR2BepInExPack" Version="1.44.0" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -19,6 +19,7 @@ Bob-omb Battlefield is a new Stage 5, in which survivors will have to explore a 
 ![RollingRocks](https://raw.githubusercontent.com/viliger2/RoR2_BobombBattlefield/main/Images/RollingRock.gif)
 
 * Unlock an artifact to have Bob-ombs everywhere!
+* Cool new skin for a pokemon!
 
 Please send bug reports either by tagging me on Discord in RoR2 Modding server, message me directly @viliger or create a Github issue. Github page with VS, Unity and Wwise project is now available.
 

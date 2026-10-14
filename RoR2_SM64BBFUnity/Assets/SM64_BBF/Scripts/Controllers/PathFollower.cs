@@ -16,9 +16,9 @@ namespace SM64BBF.Controllers
         private int currentPoint = 0;
 
         // Start is called before the first frame update
-        void Start()
+        void OnEnable()
         {
-            EntitySoundManager.EmitSoundServer((AkEventIdArg)"SM64_BBF_Play_RollingStone", gameObject);
+            Util.PlaySound("SM64_BBF_Play_RollingStone", gameObject);
         }
 
         void FixedUpdate()
@@ -44,9 +44,9 @@ namespace SM64BBF.Controllers
             }
         }
 
-        void OnDestroy()
+        void OnDisable()
         {
-            EntitySoundManager.EmitSoundServer((AkEventIdArg)"SM64_BBF_Stop_RollingStone", gameObject);
+            Util.PlaySound("SM64_BBF_Stop_RollingStone", gameObject);
         }
     }
 }

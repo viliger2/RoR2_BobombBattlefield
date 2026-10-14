@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using static R2API.DirectorAPI;
 using static RoR2.ItemDisplayRuleSet;
 
 namespace SM64BBF
@@ -29,9 +30,12 @@ namespace SM64BBF
 
         internal static SceneDef SM64BBFScene;
         internal static Sprite SM64BBFPreviewSprite;
-        internal static Material SM64BBFBazaarSeer;
 
         public static List<Material> SwappedMaterials = new List<Material>(); //apparently you need it because reasons?
+
+        public static GameObject BobombMaster;
+
+        public static ArtifactDef BobombOnDeath;
 
         public struct MiscPickups
         {
@@ -42,6 +46,8 @@ namespace SM64BBF
         public struct Items
         {
             public static ItemDef MarioOneUp;
+
+            public static ItemDef RoyalCrown;
         }
 
         public struct Buffs
@@ -52,6 +58,7 @@ namespace SM64BBF
         public struct CharacterSpawnCards
         {
             public static CharacterSpawnCard cscBobomb;
+
             /// <summary>
             /// It will only be filled if Regigigas is installed.
             /// </summary>
@@ -113,10 +120,10 @@ namespace SM64BBF
             {
                 CharacterSpawnCards.cscBobomb = assets.First(csc => csc.name == "cscBobomb");
                 RegisterBobombToStages();
-                // if (RegigigasCompat.enabled)
-                // {
-                //     CharacterSpawnCards.cscKingBobomb = assets.First(csc => csc.name == "cscKingBobomb2");
-                // }
+                if (RegigigasCompat.enabled)
+                {
+                    CharacterSpawnCards.cscKingBobomb = assets.First(csc => csc.name == "cscKingBobomb2");
+                }
             }));
 
             yield return LoadAllAssetsAsync(_assetsAssetBundle, progress, (Action<Sprite[]>)((assets) =>
@@ -155,15 +162,13 @@ namespace SM64BBF
             // networkedObjectPrefabs
             yield return LoadAllAssetsAsync(_assetsAssetBundle, progress, (Action<GameObject[]>)((assets) =>
             {
-                var MarioTreeIntractable = assets.First(interactable => interactable.name == "TreeInteractable");
-                var RollingRock = assets.First(gameObject => gameObject.name == "RollingRock");
-                contentPack.networkedObjectPrefabs.Add(new GameObject[] { MarioTreeIntractable, RollingRock });
-                //Log.Debug("loaded networkedObjects");
+
             }));
 
             yield return LoadAllAssetsAsync(_assetsAssetBundle, progress, (Action<ItemDef[]>)((assets) =>
             {
                 Items.MarioOneUp = assets.First(id => id.name == "OneUp");
+                Items.RoyalCrown = assets.First(item => item.name == "RoyalCrown");
                 contentPack.itemDefs.Add(assets);
                 //Log.Debug("loaded itemDefs");
             }));
@@ -185,45 +190,48 @@ namespace SM64BBF
 
                 contentPack.bodyPrefabs.Add(new GameObject[] { bobombBody });
 
-                // if (SM64BBF.RegigigasCompat.enabled)
-                // {
-                //     var kingBobombBody2 = assets.First(bp => bp.name == "KingBobomb2Body");
-                //     var bodyComponent2 = kingBobombBody2.GetComponent<CharacterBody>();
-                //     bodyComponent2._defaultCrosshairPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/UI/StandardCrosshair.prefab").WaitForCompletion();
+                if (SM64BBF.RegigigasCompat.enabled)
+                {
+                    var KingBobomb = assets.First(bp => bp.name == "KingBobomb2Body");
+                    var bodyComponent2 = KingBobomb.GetComponent<CharacterBody>();
+                    bodyComponent2._defaultCrosshairPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/UI/StandardCrosshair.prefab").WaitForCompletion();
 
-                //     SM64BBF.RegigigasCompat.SetupKingBobombBody(kingBobombBody2, contentPack);
+                    var cameraParams2 = KingBobomb.GetComponent<CameraTargetParams>();
+                    cameraParams2.cameraParams = Addressables.LoadAssetAsync<CharacterCameraParams>("RoR2/Base/Common/ccpStandardHuge.asset").WaitForCompletion();
+                    
+                    //SM64BBF.RegigigasCompat.SetupKingBobombBody(KingBobomb); 
 
-                //     contentPack.bodyPrefabs.Add(new GameObject[] { kingBobombBody2 });
-                //     //Log.Debug("added and setup RegigigasKingBobombBody");
-                // }
-                //Log.Debug("loaded bodyPrefabs");
-            }));
+                    contentPack.bodyPrefabs.Add(new GameObject[] { KingBobomb });
+                    //Log.Debug("added and setup RegigigasKingBobombBody");
+                }
 
-            // masterPrefabs
-            yield return LoadAllAssetsAsync(_assetsAssetBundle, progress, (Action<GameObject[]>)((assets) =>
-            {
-                var bobombMaster = assets.First(bp => bp.name == "BobombMaster");
-                contentPack.masterPrefabs.Add(new GameObject[] { bobombMaster });
-                // if (SM64BBF.RegigigasCompat.enabled)
-                // {
-                //     var kingBobombMaster2 = assets.First(bp => bp.name == "KingBobomb2Master");
-                //     contentPack.masterPrefabs.Add(new GameObject[] { kingBobombMaster2 });
-                //     //Log.Debug("added and setup RegigigasKingBobombMaster");
-                // }
-                //Log.Debug("loaded masterPrefabs");
+                var MarioTreeIntractable = assets.First(interactable => interactable.name == "TreeInteractable");
+                var RollingRock = assets.First(gameObject => gameObject.name == "RollingRock");
+                contentPack.networkedObjectPrefabs.Add(new GameObject[] { MarioTreeIntractable, RollingRock });
+
+                BobombMaster = assets.First(bp => bp.name == "BobombMaster");
+                contentPack.masterPrefabs.Add(new GameObject[] { BobombMaster });
+                if (SM64BBF.RegigigasCompat.enabled)
+                {
+                    var kingBobombMaster2 = assets.First(bp => bp.name == "KingBobomb2Master");
+                    contentPack.masterPrefabs.Add(new GameObject[] { kingBobombMaster2 });
+                }
+
+                States.StarManState.starmanKillsEffect = assets.First(asset => asset.name == "KIlledByStarmanEffect");
+                contentPack.effectDefs.Add(new EffectDef[] { new EffectDef(States.StarManState.starmanKillsEffect) });
             }));
 
             yield return LoadAllAssetsAsync(_assetsAssetBundle, progress, (Action<SkillDef[]>)((assets) =>
             {
                 contentPack.skillDefs.Add(assets);
-                // if (SM64BBF.RegigigasCompat.enabled)
-                // {
-                //     RegigigasCompat.SetupPrimarySkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombGrab"));
-                //     RegigigasCompat.SetupSecondarySkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombEarthquake"));
-                //     RegigigasCompat.SetupUtilitySkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombSlam"));
-                //     RegigigasCompat.SetupSpecialSkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombRevenge"));
-                //     ////Log.Debug("added and setup KingBobomb Skills");
-                // }
+                if (SM64BBF.RegigigasCompat.enabled)
+                {
+                    RegigigasCompat.SetupPrimarySkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombGrab"));
+                    RegigigasCompat.SetupSecondarySkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombEarthquake"));
+                    RegigigasCompat.SetupUtilitySkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombSlam"));
+                    RegigigasCompat.SetupSpecialSkill(assets.First(sd => (sd as ScriptableObject).name == "KingBobombRevenge"));
+                    ////Log.Debug("added and setup KingBobomb Skills");
+                }
                 //Log.Debug("loaded skillDefs");
             }));
 
@@ -237,11 +245,11 @@ namespace SM64BBF
             {
                 var idrsBobomb = assets.First(idrs => idrs.name == "idrsBobomb");
                 SetupBobombItemDisplays(ref idrsBobomb);
-                // if (SM64BBF.RegigigasCompat.enabled)
-                // {
-                //     var idrsKingBobomb = assets.First(idrs => idrs.name == "idrsKingBobomb2");
-                //     SetupKingBobombItemDisplays(ref idrsKingBobomb);
-                // }
+                if (SM64BBF.RegigigasCompat.enabled)
+                {
+                    var idrsKingBobomb = assets.First(idrs => idrs.name == "idrsKingBobomb2");
+                    SetupKingBobombItemDisplays(ref idrsKingBobomb);
+                }
                 //Log.Debug("setup idrs");
             }));
 
@@ -251,6 +259,22 @@ namespace SM64BBF
                 Buffs.BobombArmor.iconSprite = Addressables.LoadAssetAsync<Sprite>("RoR2/Base/Common/texBuffGenericShield.tif").WaitForCompletion();
                 contentPack.buffDefs.Add(new BuffDef[] { Buffs.BobombArmor });
                 //Log.Debug("setup buffdefs");
+            }));
+
+            R2API.ScriptableObjects.ArtifactCode bobombArtifactCode = null;
+
+            yield return LoadAllAssetsAsync(_assetsAssetBundle, progress, (Action<R2API.ScriptableObjects.ArtifactCode[]>)((assets) =>
+            {
+                bobombArtifactCode = assets.First(code => code.name == "BobombOnDeathCode");
+            }));
+
+            yield return LoadAllAssetsAsync(_assetsAssetBundle, progress, (Action<ArtifactDef[]>)((assets) =>
+            {
+                BobombOnDeath = assets.First(ad => ad.cachedName == "BBF_BobombsOnDeath");
+
+                ArtifactCodeAPI.AddCode(BobombOnDeath, bobombArtifactCode);
+
+                contentPack.artifactDefs.Add(assets);
             }));
 
             RegisterSounds(contentPack);
@@ -266,33 +290,35 @@ namespace SM64BBF
             MiscPickups.Starman.dropletDisplayPrefab = bossDroplet.Result;
             MiscPickups.Coin.dropletDisplayPrefab = bossDroplet.Result;
 
-            SM64BBFBazaarSeer = StageRegistration.MakeBazaarSeerMaterial(SM64BBFPreviewSprite.texture);
+            var bazaarSeerMaterial = UnityEngine.Object.Instantiate(Addressables.LoadAssetAsync<Material>("RoR2/Base/bazaar/matBazaarSeerWispgraveyard.mat").WaitForCompletion());
+            bazaarSeerMaterial.mainTexture = SM64BBFPreviewSprite.texture;
             SM64BBFScene.previewTexture = SM64BBFPreviewSprite.texture;
-            SM64BBFScene.portalMaterial = SM64BBFBazaarSeer;
-
-            var dioramaPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/golemplains/GolemplainsDioramaDisplay.prefab");
-            while (!dioramaPrefab.IsDone)
-            {
-                yield return null;
-            }
-            SM64BBFScene.dioramaPrefab = dioramaPrefab.Result;
+            SM64BBFScene.previewTextureReference = new AssetReferenceTexture("");
+            SM64BBFScene.portalMaterial = bazaarSeerMaterial;
+            SM64BBFScene.portalMaterialReference = new AssetReferenceT<Material>("");
 
             // uncomment this if you don't want to use Wwise + Unity integration
-            //SetupMusic();
+            SetupMusic();
 
-            StageRegistration.RegisterSceneDefToLoop(SM64BBFScene);
+            var normalSceneCollection = Addressables.LoadAssetAsync<SceneCollection>("RoR2/Base/SceneGroups/sgStage5.asset").WaitForCompletion();
+            HG.ArrayUtils.ArrayAppend(ref normalSceneCollection._sceneEntries, new SceneCollection.SceneEntry { sceneDef = SM64BBFScene, weight = 1f });
+            SM64BBFScene.destinationsGroup = Addressables.LoadAssetAsync<SceneCollection>("RoR2/Base/SceneGroups/sgStage1.asset").WaitForCompletion();
+
+            var loopSceneCollection = Addressables.LoadAssetAsync<SceneCollection>("RoR2/Base/SceneGroups/loopSgStage5.asset").WaitForCompletion();
+            HG.ArrayUtils.ArrayAppend(ref loopSceneCollection._sceneEntries, new SceneCollection.SceneEntry { sceneDef = SM64BBFScene, weight = 1f });
+            SM64BBFScene.loopedDestinationsGroup = Addressables.LoadAssetAsync<SceneCollection>("RoR2/Base/SceneGroups/loopSgStage1.asset").WaitForCompletion();
+
+            //StageRegistration.RegisterSceneDefToLoop(SM64BBFScene);
         }
 
         private static void SetupBobombItemDisplays(ref ItemDisplayRuleSet itemDisplayRuleSet)
         {
             #region FireElite
-            var fireEquipDisplay = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteFire/DisplayEliteHorn.prefab").WaitForCompletion();
-
             var displayRuleGroupFire = new DisplayRuleGroup();
             displayRuleGroupFire.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = fireEquipDisplay,
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteFire.DisplayEliteHorn_prefab),
                 childName = "Head",
                 localPos = new Vector3(-0.15365F, 0.21462F, -0.27426F),
                 localAngles = new Vector3(354.7525F, 302.5303F, 7.12234F),
@@ -303,7 +329,7 @@ namespace SM64BBF
             displayRuleGroupFire.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = fireEquipDisplay,
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteFire.DisplayEliteHorn_prefab),
                 childName = "Head",
                 localPos = new Vector3(-0.12521F, 0.3066F, 0.3031F),
                 localAngles = new Vector3(354.7525F, 231.6184F, 351.6044F),
@@ -313,7 +339,7 @@ namespace SM64BBF
 
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteFire/EliteFireEquipment.asset").WaitForCompletion(),
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteFire.EliteFireEquipment_asset),
                 displayRuleGroup = displayRuleGroupFire,
             });
             #endregion
@@ -323,7 +349,7 @@ namespace SM64BBF
             displayRuleGroupHaunted.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteHaunted/DisplayEliteStealthCrown.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteHaunted.DisplayEliteStealthCrown_prefab),
                 childName = "Head",
                 localPos = new Vector3(-0.02002F, 0.36085F, 0.01142F),
                 localAngles = new Vector3(84.62356F, 329.7962F, 243.3615F),
@@ -334,7 +360,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupHaunted,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteHaunted/EliteHauntedEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteHaunted.EliteHauntedEquipment_asset)
             });
             #endregion
 
@@ -343,7 +369,7 @@ namespace SM64BBF
             displayRuleGroupIce.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteIce/DisplayEliteIceCrown.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteIce.DisplayEliteIceCrown_prefab),
                 childName = "Head",
                 localPos = new Vector3(0.05636F, 0.20679F, 0.06288F),
                 localAngles = new Vector3(283.3743F, 102.7717F, 166.9378F),
@@ -354,7 +380,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupIce,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteIce/EliteIceEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteIce.EliteIceEquipment_asset),
             });
             #endregion
 
@@ -363,7 +389,7 @@ namespace SM64BBF
             displayRuleGroupLightning.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLightning/DisplayEliteRhinoHorn.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.DisplayEliteRhinoHorn_prefab),
                 childName = "Head",
                 localPos = new Vector3(-0.47095F, 0.3003F, -0.02387F),
                 localAngles = new Vector3(355.5493F, 269.5843F, 12.25919F),
@@ -373,7 +399,7 @@ namespace SM64BBF
             displayRuleGroupLightning.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLightning/DisplayEliteRhinoHorn.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.DisplayEliteRhinoHorn_prefab),
                 childName = "Head",
                 localPos = new Vector3(-0.41474F, 0.41538F, -0.02514F),
                 localAngles = new Vector3(323.8193F, 261.7038F, 7.48606F),
@@ -384,7 +410,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupLightning,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteLightning/EliteLightningEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.EliteLightningEquipment_asset)
             });
             #endregion
 
@@ -393,7 +419,7 @@ namespace SM64BBF
             displayRuleGroupLunar.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLunar/DisplayEliteLunar, Fire.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLunar.DisplayEliteLunar__Fire_prefab),
                 childName = "Head",
                 localPos = new Vector3(0.64709F, -0.88823F, 0.02083F),
                 localAngles = new Vector3(11.76858F, 84.12247F, 3.64591F),
@@ -404,7 +430,7 @@ namespace SM64BBF
             displayRuleGroupLunar.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLunar/DisplayEliteLunar,Eye.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLunar.DisplayEliteLunar_Eye_prefab),
                 childName = "Head",
                 localPos = new Vector3(-0.05048F, -0.05632F, -0.00397F),
                 localAngles = new Vector3(81.85596F, 299.8571F, 309.0397F),
@@ -415,7 +441,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupLunar,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteLunar/EliteLunarEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLunar.EliteLunarEquipment_asset),
             });
             #endregion
 
@@ -424,7 +450,7 @@ namespace SM64BBF
             displayRuleGroupPoison.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/ElitePoison/DisplayEliteUrchinCrown.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_ElitePoison.DisplayEliteUrchinCrown_prefab),
                 childName = "Head",
                 localPos = new Vector3(0.05243F, 0.2016F, -0.02218F),
                 localAngles = new Vector3(280.5813F, 114.8507F, 252.4087F),
@@ -435,7 +461,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupPoison,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/ElitePoison/ElitePoisonEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_ElitePoison.ElitePoisonEquipment_asset),
             });
             #endregion
 
@@ -444,7 +470,7 @@ namespace SM64BBF
             displayRuleGroupEarth.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/DLC1/EliteEarth/DisplayEliteMendingAntlers.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteEarth.DisplayEliteMendingAntlers_prefab),
                 childName = "Head",
                 localPos = new Vector3(-0.12323F, 0.22929F, 0.00569F),
                 localAngles = new Vector3(13.38845F, 89.25855F, 356.7623F),
@@ -455,7 +481,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupEarth,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/DLC1/EliteEarth/EliteEarthEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteEarth.EliteEarthEquipment_asset),
             });
             #endregion
 
@@ -464,7 +490,7 @@ namespace SM64BBF
             displayRuleGroupVoid.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/DLC1/EliteVoid/DisplayAffixVoid.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteVoid.DisplayAffixVoid_prefab),
                 childName = "Eyes",
                 localPos = new Vector3(-0.01601F, 0.35024F, -0.22315F),
                 localAngles = new Vector3(20.17711F, 258.0909F, 2.55114F),
@@ -474,7 +500,7 @@ namespace SM64BBF
             displayRuleGroupVoid.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/DLC1/EliteVoid/DisplayAffixVoid.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteVoid.DisplayAffixVoid_prefab),
                 childName = "Eyes",
                 localPos = new Vector3(-0.1112F, 0.35393F, 0.20253F),
                 localAngles = new Vector3(20.17711F, 258.0909F, 2.55114F),
@@ -485,7 +511,47 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupVoid,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/DLC1/EliteVoid/EliteVoidEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteVoid.EliteVoidEquipment_asset),
+            });
+            #endregion
+
+            #region BeadElite
+            var displayRuleGroupBead = new DisplayRuleGroup();
+            displayRuleGroupBead.AddDisplayRule(new ItemDisplayRule
+            {
+                ruleType = ItemDisplayRuleType.ParentedPrefab,
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteBead.DisplayEliteBeadSpike_prefab),
+                childName = "Head",
+                localPos = new Vector3(0F, 0F, 0F),
+                localAngles = new Vector3(351.8527F, 1.20328F, 359.7321F),
+                localScale = new Vector3(0.10228F, 0.10228F, 0.10228F),
+                limbMask = LimbFlags.None
+            });
+
+            ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
+            {
+                displayRuleGroup = displayRuleGroupBead,
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteBead.DisplayEliteBeadEquipment_prefab)
+            });
+            #endregion
+
+            #region GoldElite
+            var displayRuleGroupGold = new DisplayRuleGroup();
+            displayRuleGroupGold.AddDisplayRule(new ItemDisplayRule
+            {
+                ruleType = ItemDisplayRuleType.ParentedPrefab,
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteAurelionite.DisplayEliteAurelioniteEquipment_prefab),
+                childName = "Head",
+                localPos = new Vector3(-0.70343F, 0.297F, -0.0293F),
+                localAngles = new Vector3(0F, 265.192F, 4F),
+                localScale = new Vector3(1F, 1F, 1F),
+                limbMask = LimbFlags.None
+            });
+
+            ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
+            {
+                displayRuleGroup = displayRuleGroupGold,
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteAurelionite.EliteAurelioniteEquipment_asset)
             });
             #endregion
 
@@ -513,13 +579,11 @@ namespace SM64BBF
         private static void SetupKingBobombItemDisplays(ref ItemDisplayRuleSet itemDisplayRuleSet)
         {
             #region FireElite
-            var fireEquipDisplay = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteFire/DisplayEliteHorn.prefab").WaitForCompletion();
-
             var displayRuleGroupFire = new DisplayRuleGroup();
             displayRuleGroupFire.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = fireEquipDisplay,
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteFire.DisplayEliteHorn_prefab),
                 childName = "Chest",
                 localPos = new Vector3(0.59218F, 1.54394F, -0.05067F),
                 localAngles = new Vector3(0F, 339.9597F, 0F),
@@ -530,7 +594,7 @@ namespace SM64BBF
             displayRuleGroupFire.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = fireEquipDisplay,
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteFire.DisplayEliteHorn_prefab),
                 childName = "Chest",
                 localPos = new Vector3(-0.71898F, 1.56142F, -0.13889F),
                 localAngles = new Vector3(0F, 21.92726F, 0F),
@@ -540,7 +604,7 @@ namespace SM64BBF
 
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteFire/EliteFireEquipment.asset").WaitForCompletion(),
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteFire.EliteFireEquipment_asset),
                 displayRuleGroup = displayRuleGroupFire,
             });
             #endregion
@@ -550,7 +614,7 @@ namespace SM64BBF
             displayRuleGroupHaunted.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteHaunted/DisplayEliteStealthCrown.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteHaunted.DisplayEliteStealthCrown_prefab),
                 childName = "Chest",
                 localPos = new Vector3(-0.00001F, 1.59462F, -0.12945F),
                 localAngles = new Vector3(280.6838F, 180F, 180F),
@@ -561,7 +625,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupHaunted,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteHaunted/EliteHauntedEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteHaunted.EliteHauntedEquipment_asset)
             });
             #endregion
 
@@ -570,7 +634,7 @@ namespace SM64BBF
             displayRuleGroupIce.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteIce/DisplayEliteIceCrown.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteIce.DisplayEliteIceCrown_prefab),
                 childName = "Chest",
                 localPos = new Vector3(0F, 1.62464F, -0.2518F),
                 localAngles = new Vector3(278.8098F, 180F, 180F),
@@ -581,7 +645,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupIce,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteIce/EliteIceEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteIce.EliteIceEquipment_asset),
             });
             #endregion
 
@@ -590,7 +654,7 @@ namespace SM64BBF
             displayRuleGroupLightning.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLightning/DisplayEliteRhinoHorn.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.DisplayEliteRhinoHorn_prefab),
                 childName = "Chest",
                 localPos = new Vector3(-0.00001F, 1.92614F, 0.98929F),
                 localAngles = new Vector3(0F, 0F, 0F),
@@ -600,7 +664,7 @@ namespace SM64BBF
             displayRuleGroupLightning.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLightning/DisplayEliteRhinoHorn.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.DisplayEliteRhinoHorn_prefab),
                 childName = "Chest",
                 localPos = new Vector3(0.8654F, 1.92616F, 0.56131F),
                 localAngles = new Vector3(0F, 55.35863F, 0F),
@@ -610,7 +674,7 @@ namespace SM64BBF
             displayRuleGroupLightning.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLightning/DisplayEliteRhinoHorn.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.DisplayEliteRhinoHorn_prefab),
                 childName = "Chest",
                 localPos = new Vector3(0.93271F, 1.92613F, -0.572F),
                 localAngles = new Vector3(0F, 120.2551F, 0F),
@@ -620,7 +684,7 @@ namespace SM64BBF
             displayRuleGroupLightning.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLightning/DisplayEliteRhinoHorn.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.DisplayEliteRhinoHorn_prefab),
                 childName = "Chest",
                 localPos = new Vector3(-0.02104F, 1.9261F, -1.07331F),
                 localAngles = new Vector3(0F, 173.6604F, 0F),
@@ -630,7 +694,7 @@ namespace SM64BBF
             displayRuleGroupLightning.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLightning/DisplayEliteRhinoHorn.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.DisplayEliteRhinoHorn_prefab),
                 childName = "Chest",
                 localPos = new Vector3(-0.91867F, 1.92607F, -0.55149F),
                 localAngles = new Vector3(0F, 239.4073F, 0F),
@@ -640,7 +704,7 @@ namespace SM64BBF
             displayRuleGroupLightning.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLightning/DisplayEliteRhinoHorn.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.DisplayEliteRhinoHorn_prefab),
                 childName = "Chest",
                 localPos = new Vector3(-0.94588F, 1.92609F, 0.53167F),
                 localAngles = new Vector3(0F, 295.5718F, 0F),
@@ -651,7 +715,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupLightning,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteLightning/EliteLightningEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLightning.EliteLightningEquipment_asset)
             });
             #endregion
 
@@ -660,7 +724,7 @@ namespace SM64BBF
             displayRuleGroupLunar.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLunar/DisplayEliteLunar, Fire.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLunar.DisplayEliteLunar__Fire_prefab),
                 childName = "Chest",
                 localPos = new Vector3(0F, -0.00001F, -1.46488F),
                 localAngles = new Vector3(-0.00001F, 180F, 180F),
@@ -671,7 +735,7 @@ namespace SM64BBF
             displayRuleGroupLunar.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/EliteLunar/DisplayEliteLunar,Eye.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLunar.DisplayEliteLunar_Eye_prefab),
                 childName = "Chest",
                 localPos = new Vector3(-0.06016F, 1.72845F, 0.00001F),
                 localAngles = new Vector3(270F, 0F, 0F),
@@ -682,7 +746,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupLunar,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/EliteLunar/EliteLunarEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_EliteLunar.EliteLunarEquipment_asset),
             });
             #endregion
 
@@ -691,7 +755,7 @@ namespace SM64BBF
             displayRuleGroupPoison.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/Base/ElitePoison/DisplayEliteUrchinCrown.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_ElitePoison.DisplayEliteUrchinCrown_prefab),
                 childName = "Chest",
                 localPos = new Vector3(0F, 1.82306F, 0F),
                 localAngles = new Vector3(270F, 0F, 0F),
@@ -702,7 +766,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupPoison,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/Base/ElitePoison/ElitePoisonEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_Base_ElitePoison.ElitePoisonEquipment_asset),
             });
             #endregion
 
@@ -711,7 +775,7 @@ namespace SM64BBF
             displayRuleGroupEarth.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/DLC1/EliteEarth/DisplayEliteMendingAntlers.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteEarth.DisplayEliteMendingAntlers_prefab),
                 childName = "Chest",
                 localPos = new Vector3(-0.00012F, 1.66408F, -0.25776F),
                 localAngles = new Vector3(0F, 0F, 0F),
@@ -722,7 +786,7 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupEarth,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/DLC1/EliteEarth/EliteEarthEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteEarth.EliteEarthEquipment_asset),
             });
             #endregion
 
@@ -731,7 +795,7 @@ namespace SM64BBF
             displayRuleGroupVoid.AddDisplayRule(new ItemDisplayRule
             {
                 ruleType = ItemDisplayRuleType.ParentedPrefab,
-                followerPrefab = Addressables.LoadAssetAsync<GameObject>("RoR2/DLC1/EliteVoid/DisplayAffixVoid.prefab").WaitForCompletion(),
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteVoid.DisplayAffixVoid_prefab),
                 childName = "Chest",
                 localPos = new Vector3(0F, -0.83569F, 1.7186F),
                 localAngles = new Vector3(90F, 0F, 0F),
@@ -742,7 +806,47 @@ namespace SM64BBF
             ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
             {
                 displayRuleGroup = displayRuleGroupVoid,
-                keyAsset = Addressables.LoadAssetAsync<EquipmentDef>("RoR2/DLC1/EliteVoid/EliteVoidEquipment.asset").WaitForCompletion()
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC1_EliteVoid.EliteVoidEquipment_asset),
+            });
+            #endregion
+
+            #region BeadElite
+            var displayRuleGroupBead = new DisplayRuleGroup();
+            displayRuleGroupBead.AddDisplayRule(new ItemDisplayRule
+            {
+                ruleType = ItemDisplayRuleType.ParentedPrefab,
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteBead.DisplayEliteBeadSpike_prefab),
+                childName = "Chest",
+                localPos = new Vector3(-0.00333F, 1.08781F, -0.20362F),
+                localAngles = new Vector3(0F, 0F, 0F),
+                localScale = new Vector3(0.20273F, 0.13253F, 0.20273F),
+                limbMask = LimbFlags.None
+            });
+
+            ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
+            {
+                displayRuleGroup = displayRuleGroupBead,
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteBead.DisplayEliteBeadEquipment_prefab)
+            });
+            #endregion
+
+            #region GoldElite
+            var displayRuleGroupGold = new DisplayRuleGroup();
+            displayRuleGroupGold.AddDisplayRule(new ItemDisplayRule
+            {
+                ruleType = ItemDisplayRuleType.ParentedPrefab,
+                followerPrefabAddress = new AssetReferenceGameObject(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteAurelionite.DisplayEliteAurelioniteEquipment_prefab),
+                childName = "Chest",
+                localPos = new Vector3(0.04781F, 1.64264F, 1.12044F),
+                localAngles = new Vector3(0F, 0F, 0F),
+                localScale = new Vector3(1.65698F, 1.65698F, 1.65698F),
+                limbMask = LimbFlags.None
+            });
+
+            ArrayUtils.ArrayAppend(ref itemDisplayRuleSet.keyAssetRuleGroups, new KeyAssetRuleGroup
+            {
+                displayRuleGroup = displayRuleGroupGold,
+                keyAssetAddress = new RoR2.AddressableAssets.IDRSKeyAssetReference(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC2_Elites_EliteAurelionite.EliteAurelioniteEquipment_asset)
             });
             #endregion
 
@@ -788,9 +892,8 @@ namespace SM64BBF
             mainCustomTrack.CustomStates = new List<SoundAPI.Music.CustomMusicTrackDef.CustomState>();
 
             var cstate1 = new SoundAPI.Music.CustomMusicTrackDef.CustomState();
-            cstate1.GroupId = 1405583565U; // gathered from the MOD's Init bank txt file
-            cstate1.StateId = 693170834U; // Maxwell's theme
-            //cstate1.StateId = 145640315U; // Maxwell's theme
+            cstate1.GroupId = 3906687288U; // gathered from the MOD's Init bank txt file
+            cstate1.StateId = 693170834U; // BBF theme
 
             mainCustomTrack.CustomStates.Add(cstate1);
             var cstate2 = new SoundAPI.Music.CustomMusicTrackDef.CustomState();
@@ -805,8 +908,8 @@ namespace SM64BBF
             bossCustomTrack.CustomStates = new List<SoundAPI.Music.CustomMusicTrackDef.CustomState>();
 
             var cstate11 = new SoundAPI.Music.CustomMusicTrackDef.CustomState();
-            cstate11.GroupId = 1405583565U; // gathered from the MOD's Init bank txt file
-            cstate11.StateId = 1312500510U; // DiesIrae
+            cstate11.GroupId = 3906687288U; // gathered from the MOD's Init bank txt file
+            cstate11.StateId = 1312500510U; // Bowser theme
 
             bossCustomTrack.CustomStates.Add(cstate11);
             var cstate12 = new SoundAPI.Music.CustomMusicTrackDef.CustomState();
@@ -821,19 +924,11 @@ namespace SM64BBF
         {
             contentPack.networkSoundEventDefs.Add(new NetworkSoundEventDef[] {
                 RegisterNetworkSound("SM64_BBF_Play_Coin"),
-                RegisterNetworkSound("SM64_BBF_Stop_StarmanComes"),
-                RegisterNetworkSound("SM64_BBF_StarmanKills"),
                 RegisterNetworkSound("SM64_BBF_Play_Star"),
-                RegisterNetworkSound("SM64_BBF_Stop_RollingStone"),
-                RegisterNetworkSound("SM64_BBF_Play_StarmanComes"),
-                RegisterNetworkSound("SM64_BBF_Play_RollingStone"),
                 RegisterNetworkSound("SM64_BBF_solonggaybowser"),
                 RegisterNetworkSound("SM64_BBF_Play_OneUp"),
-                RegisterNetworkSound("SM64_BBF_Play_Bobomb_Aggro"),
-                RegisterNetworkSound("SM64_BBF_Play_Bobomb_Fuse"),
-                RegisterNetworkSound("SM64_BBF_Stop_Bobomb_Fuse"),
-                RegisterNetworkSound("SM64_BBF_Play_Bobomb_Death"),
                 RegisterNetworkSound("SM64_BBF_Play_Shake_Tree"),
+                RegisterNetworkSound("SM64_BBF_ThankYou")
             });
         }
 
@@ -852,46 +947,17 @@ namespace SM64BBF
                 MonsterCategory = DirectorAPI.MonsterCategory.BasicMonsters,
             };
 
-            AddMonsterToStage(Config.BobombSpawning.SpawnArena.Value, directorCardHolder, DirectorAPI.Stage.VoidCell);
-            AddMonsterToStage(Config.BobombSpawning.SpawnAncientLoft.Value, directorCardHolder, DirectorAPI.Stage.AphelianSanctuary);
-            AddMonsterToStage(Config.BobombSpawning.SpawnBlackBeach.Value, directorCardHolder, DirectorAPI.Stage.DistantRoost);
-            AddMonsterToStage(Config.BobombSpawning.SpawnDampCaveSimple.Value, directorCardHolder, DirectorAPI.Stage.AbyssalDepths);
-            AddMonsterToStage(Config.BobombSpawning.SpawnFoggySwamp.Value, directorCardHolder, DirectorAPI.Stage.WetlandAspect);
-            AddMonsterToStage(Config.BobombSpawning.SpawnFrozenWall.Value, directorCardHolder, DirectorAPI.Stage.RallypointDelta);
-            AddMonsterToStage(Config.BobombSpawning.SpawnGolemPlains.Value, directorCardHolder, DirectorAPI.Stage.TitanicPlains);
-            AddMonsterToStage(Config.BobombSpawning.SpawnGooLake.Value, directorCardHolder, DirectorAPI.Stage.AbandonedAqueduct);
-            AddMonsterToStage(Config.BobombSpawning.SpawnLakes.Value, directorCardHolder, DirectorAPI.Stage.VerdantFalls);
-            AddMonsterToStage(Config.BobombSpawning.SpawnRootJungle.Value, directorCardHolder, DirectorAPI.Stage.SunderedGrove);
-            AddMonsterToStage(Config.BobombSpawning.SpawnShipGraveyard.Value, directorCardHolder, DirectorAPI.Stage.SirensCall);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSkyMeadow.Value, directorCardHolder, DirectorAPI.Stage.SkyMeadow);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSnowyForest.Value, directorCardHolder, DirectorAPI.Stage.SiphonedForest);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSulfurPools.Value, directorCardHolder, DirectorAPI.Stage.SulfurPools);
-            AddMonsterToStage(Config.BobombSpawning.SpawnWispGraveyard.Value, directorCardHolder, DirectorAPI.Stage.ScorchedAcres);
-
-            AddMonsterToStage(Config.BobombSpawning.SpawnSimulacrum.Value, directorCardHolder, DirectorAPI.Stage.AbandonedAqueductSimulacrum);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSimulacrum.Value, directorCardHolder, DirectorAPI.Stage.AbyssalDepthsSimulacrum);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSimulacrum.Value, directorCardHolder, DirectorAPI.Stage.AphelianSanctuarySimulacrum);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSimulacrum.Value, directorCardHolder, DirectorAPI.Stage.CommencementSimulacrum);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSimulacrum.Value, directorCardHolder, DirectorAPI.Stage.RallypointDeltaSimulacrum);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSimulacrum.Value, directorCardHolder, DirectorAPI.Stage.SkyMeadowSimulacrum);
-            AddMonsterToStage(Config.BobombSpawning.SpawnSimulacrum.Value, directorCardHolder, DirectorAPI.Stage.TitanicPlainsSimulacrum);
-
-            if (!Config.BobombSpawning.SpawnCustomStages.Value.IsNullOrWhiteSpace())
-            {
-                string cleanStageString = string.Join("", Config.BobombSpawning.SpawnCustomStages.Value.Split(default(string[]), StringSplitOptions.RemoveEmptyEntries));
-                string[] stages = cleanStageString.Split(',');
-                foreach (string stage in stages)
-                {
-                    AddMonsterToStage(true, directorCardHolder, DirectorAPI.Stage.Custom, false, stage);
-                }
-            }
+            AddMonsterToStages(Config.BobombSpawning.BobombSpawnStages.Value, directorCardHolder);
         }
 
-        private static void AddMonsterToStage(bool needToAdd, DirectorAPI.DirectorCardHolder cardHolder, DirectorAPI.Stage stage, bool addToFamilies = false, string customStage = "")
+        public static void AddMonsterToStages(string stageList, DirectorCardHolder directorCard)
         {
-            if (needToAdd)
+            var defaultStages = stageList.Split(",");
+            foreach (var stageString in defaultStages)
             {
-                DirectorAPI.Helpers.AddNewMonsterToStage(cardHolder, addToFamilies, stage, customStage);
+                string cleanStageString = string.Join("", stageString.Split(default(string[]), StringSplitOptions.RemoveEmptyEntries));
+                var stage = DirectorAPI.ParseInternalStageName(cleanStageString);
+                DirectorAPI.Helpers.AddNewMonsterToStage(directorCard, false, stage, stageString);
             }
         }
 
@@ -905,53 +971,53 @@ namespace SM64BBF
 
         internal static void LoadSoundBanks(string soundbanksFolderPath)
         {
-            // var akResult = AkSoundEngine.AddBasePath(soundbanksFolderPath);
-            // if (akResult == AKRESULT.AK_Success)
-            // {
-            //     Log.Info($"Added bank base path : {soundbanksFolderPath}");
-            // }
-            // else
-            // {
-            //     Log.Error(
-            //         $"Error adding base path : {soundbanksFolderPath} " +
-            //         $"Error code : {akResult}");
-            // }
+            var akResult = AkSoundEngine.AddBasePath(soundbanksFolderPath);
+            if (akResult == AKRESULT.AK_Success)
+            {
+                Log.Info($"Added bank base path : {soundbanksFolderPath}");
+            }
+            else
+            {
+                Log.Error(
+                    $"Error adding base path : {soundbanksFolderPath} " +
+                    $"Error code : {akResult}");
+            }
 
-            // akResult = AkSoundEngine.LoadBank(InitSoundBankFileName, out var _);
-            // if (akResult == AKRESULT.AK_Success)
-            // {
-            //     Log.Info($"Added bank : {InitSoundBankFileName}");
-            // }
-            // else
-            // {
-            //     Log.Error(
-            //         $"Error loading bank : {InitSoundBankFileName} " +
-            //         $"Error code : {akResult}");
-            // }
+            akResult = AkSoundEngine.LoadBank(InitSoundBankFileName, out var _);
+            if (akResult == AKRESULT.AK_Success)
+            {
+                Log.Info($"Added bank : {InitSoundBankFileName}");
+            }
+            else
+            {
+                Log.Error(
+                    $"Error loading bank : {InitSoundBankFileName} " +
+                    $"Error code : {akResult}");
+            }
 
-            // akResult = AkSoundEngine.LoadBank(MusicSoundBankFileName, out var _);
-            // if (akResult == AKRESULT.AK_Success)
-            // {
-            //     Log.Info($"Added bank : {MusicSoundBankFileName}");
-            // }
-            // else
-            // {
-            //     Log.Error(
-            //         $"Error loading bank : {MusicSoundBankFileName} " +
-            //         $"Error code : {akResult}");
-            // }
+            akResult = AkSoundEngine.LoadBank(MusicSoundBankFileName, out var _);
+            if (akResult == AKRESULT.AK_Success)
+            {
+                Log.Info($"Added bank : {MusicSoundBankFileName}");
+            }
+            else
+            {
+                Log.Error(
+                    $"Error loading bank : {MusicSoundBankFileName} " +
+                    $"Error code : {akResult}");
+            }
 
-            // akResult = AkSoundEngine.LoadBank(SoundsSoundBankFileName, out var _);
-            // if (akResult == AKRESULT.AK_Success)
-            // {
-            //     Log.Info($"Added bank : {SoundsSoundBankFileName}");
-            // }
-            // else
-            // {
-            //     Log.Error(
-            //         $"Error loading bank : {SoundsSoundBankFileName} " +
-            //         $"Error code : {akResult}");
-            // }
+            akResult = AkSoundEngine.LoadBank(SoundsSoundBankFileName, out var _);
+            if (akResult == AKRESULT.AK_Success)
+            {
+                Log.Info($"Added bank : {SoundsSoundBankFileName}");
+            }
+            else
+            {
+                Log.Error(
+                    $"Error loading bank : {SoundsSoundBankFileName} " +
+                    $"Error code : {akResult}");
+            }
         }
     }
 }

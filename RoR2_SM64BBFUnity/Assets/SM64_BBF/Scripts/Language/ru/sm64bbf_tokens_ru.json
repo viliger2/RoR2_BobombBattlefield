@@ -1,0 +1,37 @@
+{
+	"strings": {
+		"SM64_BBF_BOBOMB_BODY_NAME": "Боб-омб",
+		"SM64_BBF_BOBOMB_EXPLODE_JUMP_NAME": "Найти цель и взорваться",
+		"SM64_BBF_BOBOMB_EXPLODE_JUMP_DESCRIPTION": "Подпрыгивает в воздух и поджигает фитиль. Через 5 секунд взрывается нанося 500% базового урона.",
+		"SM64_BBF_BOBOMB_EXPLODE_NAME": "Взрыв",
+		"SM64_BBF_BOBOMB_EXPLODE_DESCRIPTION": "Поджигает филить. Через 5 секунд взрывается нанося 500% базового урона.",
+		"SM64_BBF_UNLOCKABLE_LOG_BOBOMB": "Запись о монстре: Боб-омб",
+		"SM64_BBF_KING_BOBOMB_BODY_NAME": "Король Боб-омб",
+		"SM64_BBF_KING_BOBOMB_BODY_SUBTITLE": "Его королевское величество",
+		"SM64_BBF_UNLOCKABLE_LOG_KING_BOBOMB": "Запись о монстре: Король Боб-омб",
+		"SM64_BBF_ITEM_1UP_NAME": "1UP",
+		"SM64_BBF_ITEM_1UP_PICKUP": "Дополнительная жизнь!",
+		"SM64_BBF_ITEM_1UP_DESCRIPTION": "Воскрешает при смерти. Пропадет при уходе с Поля Боб-омб.",
+		"SM64_BBF_PICKUP_COIN": "Монетка",
+		"SM64_BBF_PICKUP_COIN_CONTEXT": "Поднять монетку?",
+		"SM64_BBF_PICKUP_STARMAN": "Суперзвезда",
+		"SM64_BBF_PICKUP_STARMAN_CONTEXT": "Поднять суперзвезду?",
+		"SM64_BBF_UNLOCKABLE_LOG_MAP": "Запись об окружении: Поле Боб-омб",
+		"SM64_BBF_MAP_SM64_BBF_NAME": "Поле Боб-обм",
+		"SM64_BBF_MAP_SM64_BBF_SUBTITLE": "Луга охваченные войной",
+		"SM64_BBF_BAZAAR_SEER_SM64_BBF": "<style=cWorldEvent>Вы мечтаете о взрывах.</style>",
+		"SM64_BBF_MAP_SM64_BBF_LORE": "Мама мия!",
+		"SM64_BBF_INTERACTABLE_MARIOTREE_NAME": "Дерево",
+		"SM64_BBF_INTERACTABLE_MARIOTREE_CONTEXT": "Потрясти дерево?",
+		"SM64_BBF_FAMILY_BOBOMB": "<style=cWorldEvent>[ВНИМАНИЕ] Вы чуете запах пороха по ветру.</style>",
+
+		"SM64_BBF_ITEM_ROYAL_CROWN_NAME": "Королевская корона",
+		"SM64_BBF_ITEM_ROYAL_CROWN_PICKUP": "Деритесь с честью!",
+		"SM64_BBF_ITEM_ROYAL_CROWN_DESCRIPTION": "Убийство элитного врага <style=cIsUtility>призывает дружественную Боб-омбу</style> с <style=cIsDamage>тем же элитным статусом</style> и дополнительными <style=cIsDamage>0%</style> урона <style=cStack>(+100% за штуку)</style>.",
+
+		"SM64_BBF_ARTIFACT_BOBOMBONDEATH_NAME": "Артефакт Боб-омб",
+		"SM64_BBF_ARTIFACT_BOBOMBONDEATH_DESC": "Убитые враги вызывают Боб-омб.",
+		"ACHIEVEMENT_SM64_BBF_OBTAINARTIFACTBOBOMBSONDEATHACHIEVMENT_NAME": "Испытание Боб-омб",
+		"ACHIEVEMENT_SM64_BBF_OBTAINARTIFACTBOBOMBSONDEATHACHIEVMENT_DESCRIPTION": "Пройдите испытание Боб-омб."
+	}
+}

@@ -93,7 +93,18 @@ MonoBehaviour:
     ignoreOverlays: 1
     hideOnDeath: 0
     ignoresMaterialOverrides: 0
-  gameObjectActivations: []
+  gameObjectActivations:
+  - spawnPrefabOnModelObject: 0
+    gameObject: {fileID: 0}
+    shouldActivate: 0
+    prefabAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    prefab: {fileID: 0}
+    localPosition: {x: 0, y: 0, z: 0}
+    localRotation: {x: 0, y: 0, z: 0}
+    localScale: {x: 0, y: 0, z: 0}
   meshReplacements: []
   projectileGhostReplacements: []
   minionSkinReplacements: []

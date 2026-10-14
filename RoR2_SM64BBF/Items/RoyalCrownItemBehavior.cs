@@ -51,10 +51,15 @@ namespace SM64BBF.Items
                     var victimInventory = damageReport.victimMaster.inventory;
 
                     for (uint i = 0; i < victimInventory.GetEquipmentSlotCount(); i++)
-                    {
-                        for(uint j = 0; j < victimInventory.GetEquipmentSetCount(i); j++)
+                    {                   
+                        for(uint j = 0; j < victimInventory.GetEquipmentSetCount(); j++)
                         {
-                            var equipment = victimInventory.GetEquipment(i, j);
+                            var location = new EquipmentLocation
+                            {
+                                slot = i,
+                                set = j
+                            };
+                            var equipment = victimInventory.GetEquipment(in location);
                             if (equipment.equipmentDef && equipment.equipmentDef.passiveBuffDef && equipment.equipmentDef.passiveBuffDef.isElite) // checking for passive buff def so 
                             {
                                 eliteDef = equipment.equipmentDef.passiveBuffDef.eliteDef;

@@ -30,7 +30,7 @@ namespace SM64BBF.Artifacts
         {
             if (NetworkServer.active && artifactDef == SM64BBFContent.BobombOnDeath)
             {
-                GlobalEventManager.onCharacterDeathGlobal += GlobalEventManager_onCharacterDeathGlobal;
+                GlobalEventManager.onCharacterDeathServer += GlobalEventManager_onCharacterDeathGlobal;
             }
         }
 
@@ -38,7 +38,7 @@ namespace SM64BBF.Artifacts
         {
             if (artifactDef == SM64BBFContent.BobombOnDeath)
             {
-                GlobalEventManager.onCharacterDeathGlobal -= GlobalEventManager_onCharacterDeathGlobal;
+                GlobalEventManager.onCharacterDeathServer -= GlobalEventManager_onCharacterDeathGlobal;
             }
         }
 

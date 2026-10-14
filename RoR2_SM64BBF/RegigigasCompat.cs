@@ -4,6 +4,7 @@ using RoR2;
 using RoR2.ContentManagement;
 using RoR2.Skills;
 using System;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using UnityEngine;
@@ -27,84 +28,8 @@ namespace SM64BBF
             }
         }
 
-        // you can't make skindue to how skin system works
-        // we need to have the same number of render infos and meshes as base model
-        // regi has two, king bobomb has like 8 (each sprite is a render info)
-        // the dream is dead.
-        public static void AddKingBobombSkin()
-        {
-            //var body = BodyCatalog.FindBodyPrefab("RegigigasPlayerBody");
-            //if(!body)
-            //{
-            //    return;
-            //}
-
-            //if(!body.TryGetComponent<ModelLocator>(out var modelLocator))
-            //{
-            //    return;
-            //}
-
-            //var model = modelLocator.modelTransform.gameObject;
-            //if (!model)
-            //{
-            //    return;
-            //}
-
-            //if(!model.TryGetComponent<ModelSkinController>(out var skinController))
-            //{
-            //    return;
-            //}
-
-            //var skinDef = CreateSkinDef(model, skinController.skins[0]);
-            //Array.Resize(ref skinController.skins, skinController.skins.Length + 1);
-
-            //var skinsField = Reflection.GetFieldValue<SkinDef[][]>(typeof(BodyCatalog), "skins");
-            //skinsField[(int)BodyCatalog.FindBodyIndex(body)] = skinController.skins;
-            //Reflection.SetFieldValue(typeof(BodyCatalog), "skins", skinsField);
-        }
-
-        private static SkinDef CreateSkinDef(GameObject modelTransform, SkinDef baseSkin)
-        {
-            var skinDef = ScriptableObject.CreateInstance<SkinDef>();
-            //// fuck me
-            //var skinDef = ScriptableObject.Instantiate(Addressables.LoadAssetAsync<SkinDef>("RoR2/Base/Beetle/skinBeetleDefault.asset").WaitForCompletion());
-            //(skinDef as ScriptableObject).name = "sdRegigigasKingBobomb";
-            //skinDef.baseSkins = Array.Empty<SkinDef>();
-            //skinDef.icon = null;
-            //skinDef.nameToken = "";
-            //skinDef.unlockableDef = null;
-            //skinDef.rootObject = null;
-            //skinDef.rendererInfos = Array.Empty<CharacterModel.RendererInfo>();
-            //skinDef.gameObjectActivations = Array.Empty<SkinDef.GameObjectActivation>();
-            //skinDef.meshReplacements = Array.Empty<SkinDef.MeshReplacement>();
-            //skinDef.projectileGhostReplacements = Array.Empty<SkinDef.ProjectileGhostReplacement>();
-            //skinDef.minionSkinReplacements = Array.Empty<SkinDef.MinionSkinReplacement>();
-            //skinDef.runtimeSkin = null;
-            //skinDef.skinIndex = SkinIndex.None;
-            //// and fuck the one reading this for good measure
-
-            //var characterModel = SM64BBFContent.KingBobomb.GetComponent<ModelLocator>().modelTransform.gameObject.GetComponent<CharacterModel>();
-
-            ////skinDef.icon = LoadoutAPI.CreateSkinIcon(Color.black, Color.white, new Color(0.5F, 0.3F, 0), Color.white); TODO
-            //skinDef.nameToken = "SM64_BBF_KING_BOBOMB_BODY_NAME";
-            ////skinDef.unlockableDef = ; TODO
-            //skinDef.rootObject = modelTransform;
-            //skinDef.baseSkins = new SkinDef[] { baseSkin };
-            //skinDef.rendererInfos = characterModel.baseRendererInfos; // TODO
-            //skinDef.gameObjectActivations = Array.Empty<SkinDef.GameObjectActivation>();
-            //skinDef.meshReplacements = Array.Empty<SkinDef.MeshReplacement>();
-            //skinDef.projectileGhostReplacements = Array.Empty<SkinDef.ProjectileGhostReplacement>();
-            //skinDef.minionSkinReplacements = Array.Empty<SkinDef.MinionSkinReplacement>();
-            //skinDef.runtimeSkin = null;
-            //skinDef.skinIndex = SkinIndex.None;
-
-            //skinDef.Bake();
-
-            return skinDef;
-        }
-
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-        public static void SetupKingBobombBody(GameObject characterBody, ContentPack contentPack)
+        public static void SetupKingBobombBody(GameObject characterBody)
         {
             characterBody.GetComponent<CharacterBody>().preferredInitialStateType = new EntityStates.SerializableEntityStateType(typeof(RegigigasMod.SkillStates.Regigigas.SpawnState));
 
@@ -140,7 +65,13 @@ namespace SM64BBF
 
         public static void SetupUtilitySkill(SkillDef utility)
         {
-            SetupSkillActivationState(utility, new EntityStates.SerializableEntityStateType(typeof(RegigigasMod.SkillStates.Regigigas.BounceStart)));
+            SetupSkillActivationState(utility, new EntityStates.SerializableEntityStateType(typeof(RegigigasMod.SkillStates.Regigigas.BounceStart))); // this is not registered to the catalog so we do it ourselves
+        }
+
+        public static void RegisterMissingEntityStates(ContentPack contentPack)
+        {
+            contentPack.entityStateTypes.Add(new Type[] { typeof(RegigigasMod.SkillStates.Regigigas.BounceStart) }); // if rob fixes it double registration should not cause any issues, I hope
+            contentPack.entityStateTypes.Add(new Type[] { typeof(RegigigasMod.SkillStates.Regigigas.Bounce) });
         }
 
         public static void SetupSpecialSkill(SkillDef special)
@@ -158,6 +89,39 @@ namespace SM64BBF
             {
                 Log.Warning("KingBobomb: Skill for activation state " + activationState + "doesn't exist.");
             }
+        }
+
+        public static void CreateRegigigasSkin()
+        {
+            if (!SM64BBFContent.skinRegigigasKingBobomb)
+            {
+                return;
+            }
+
+            var survivorDef = RoR2.ContentManagement.ContentManager._survivorDefs.FirstOrDefault(survivorDef => survivorDef.bodyPrefab && survivorDef.bodyPrefab.name == SM64BBFContent.skinRegigigasKingBobomb.bodyPrefabNameCatalog);
+            if (!survivorDef)
+            {
+                return;
+            }
+
+            // rob doesn't give a shit so lobby model doesn't have modelskincontroller...
+            //var modelSkinControllerDisplay = survivorDef.displayPrefab.GetComponentInChildren<ModelSkinController>();
+            //if (!modelSkinControllerDisplay)
+            //{
+            //    Log.Warning($"Survivor {survivorDef} somehow doesn't have ModelSkinController on its displayPrefab. Doing nothing...");
+            //    return;
+            //}
+
+            var modelSkinControllerBody = survivorDef.bodyPrefab.GetComponentInChildren<ModelSkinController>();
+            if (!modelSkinControllerBody)
+            {
+                Log.Warning($"Survivor {survivorDef} somehow doesn't have ModelSkinController on its bodyPrefab. Doing nothing...");
+                return;
+            }
+
+            var skinDef = SM64BBFContent.skinRegigigasKingBobomb.CreateSkinDef(survivorDef.bodyPrefab);
+            //HG.ArrayUtils.ArrayAppend(ref modelSkinControllerDisplay.skins, in skinDef);
+            HG.ArrayUtils.ArrayAppend(ref modelSkinControllerBody.skins, in skinDef);
         }
     }
 }

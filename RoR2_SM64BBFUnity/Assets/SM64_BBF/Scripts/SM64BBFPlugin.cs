@@ -1,10 +1,13 @@
 ﻿using BepInEx;
 using R2API;
 using RoR2;
+using RoR2.CharacterAI;
 using RoR2.ContentManagement;
+using SM64BBF.Items;
 using System.Collections.Generic;
 using System.Security.Permissions;
 using UnityEngine;
+using UnityEngine.Networking;
 
 #pragma warning disable CS0618 // Type or member is obsolete
 [assembly: SecurityPermission(SecurityAction.RequestMinimum, SkipVerification = true)]
@@ -15,14 +18,18 @@ namespace SM64BBF
 {
     [BepInPlugin(GUID, "SM64BBF", Version)]
     [BepInDependency(R2API.DirectorAPI.PluginGUID)]
-    [BepInDependency(R2API.StageRegistration.PluginGUID)]
-    //[BepInDependency("com.rob.RegigigasMod", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(R2API.RecalculateStatsAPI.PluginGUID)]
+    [BepInDependency(R2API.SoundAPI.PluginGUID)]
+    [BepInDependency("JaceDaDorito.LocationsOfPrecipitation")]
+    [BepInDependency("com.rob.RegigigasMod", BepInDependency.DependencyFlags.SoftDependency)]
     public class SM64BBFPlugin : BaseUnityPlugin
     {
-        public const string Version = "1.0.4";
+        public const string Version = "1.2.1";
         public const string GUID = "com.Viliger.SM64BBF";
 
         public static SM64BBFPlugin instance;
+
+        public static bool isLoaded = false;
 
         private void Awake()
         {
@@ -34,34 +41,49 @@ namespace SM64BBF
 
             RegisterHooks();
 
-            // if (!SM64BBF.RegigigasCompat.enabled)
-            // {
-            //     DirectorAPI.Helpers.RemoveExistingMonster("cscKingBobomb2");
-            // }
+            if (!SM64BBF.RegigigasCompat.enabled)
+            {
+                DirectorAPI.Helpers.RemoveExistingMonster("cscKingBobomb2");
+            }
 
 #if DEBUG == true
             On.RoR2.Networking.NetworkManagerSystemSteam.OnClientConnect += (s, u, t) => { };
 #endif
+            isLoaded = true;
         }
 
         private void RegisterHooks()
         {
-            //On.RoR2.MusicController.StartIntroMusic += MusicController_StartIntroMusic;
+            On.RoR2.MusicController.StartIntroMusic += MusicController_StartIntroMusic;
+            IL.RoR2.GenericPickupController.HandlePickupMessage += PickUpDefs.StarmanPickupDef.GenericPickupController_HandlePickupMessage;
             ContentManager.collectContentPackProviders += GiveToRoR2OurContentPackProviders;
             Language.collectLanguageRootFolders += CollectLanguageRootFolders;
-            CharacterBody.onBodyInventoryChangedGlobal += SM64BBF.Items.MarioOneUpItemBehavior.CharacterBody_onBodyInventoryChangedGlobal;
+            CharacterBody.onBodyInventoryChangedGlobal += CharacterBody_onBodyInventoryChangedGlobal;
             R2API.RecalculateStatsAPI.GetStatCoefficients += RecalculateStatsAPI_GetStatCoefficients;
+            On.RoR2.CharacterMaster.TryReviveOnBodyDeath += MarioOneUpItemBehavior.CharacterMaster_TryReviveOnBodyDeath;
+        }
+
+
+        private void CharacterBody_onBodyInventoryChangedGlobal(CharacterBody body)
+        {
+            MarioOneUpItemBehavior.CharacterBody_onBodyInventoryChangedGlobal(body);
+            if (NetworkServer.active)
+            {
+                if(body && body.inventory)
+                {
+                    body.AddItemBehavior<RoyalCrownItemBehavior>(body.inventory.GetItemCountEffective(SM64BBFContent.Items.RoyalCrown));
+                }
+            }
         }
 
         private void MusicController_StartIntroMusic(On.RoR2.MusicController.orig_StartIntroMusic orig, MusicController self)
         {
-            // orig(self);
-            // AkSoundEngine.PostEvent("SM64_BBF_Play_Music_System", self.gameObject);
+            orig(self);
+            AkSoundEngine.PostEvent("SM64_BBF_Play_Music_System", self.gameObject);
         }
 
         private void RecalculateStatsAPI_GetStatCoefficients(CharacterBody sender, R2API.RecalculateStatsAPI.StatHookEventArgs args)
         {
-            //throw new NotImplementedException();
             if (sender.HasBuff(SM64BBF.SM64BBFContent.Buffs.BobombArmor))
             {
                 args.armorAdd += 100f;
