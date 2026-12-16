@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7093253243967338964}
   - component: {fileID: 2596695662363948997}
   - component: {fileID: 7806316052605402104}
+  - component: {fileID: 4219019189610862878}
   m_Layer: 0
   m_Name: BodySprite
   m_TagString: Untagged
@@ -97,3 +98,27 @@ MonoBehaviour:
   m_Script: {fileID: 422384671, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &4219019189610862878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5125503845477590528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1525462843, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rendererInfos:
+  - renderer: {fileID: 2596695662363948997}
+    defaultMaterialAddress:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectType: 
+    defaultMaterial: {fileID: 2100000, guid: 4e43a8461a131794882e820e78face27, type: 2}
+    defaultShadowCastingMode: 0
+    ignoreOverlays: 1
+    hideOnDeath: 0
+    ignoresMaterialOverrides: 1
+  lightInfos: []

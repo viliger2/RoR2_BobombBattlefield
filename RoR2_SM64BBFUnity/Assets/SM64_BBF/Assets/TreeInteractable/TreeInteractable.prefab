@@ -78,7 +78,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2136228590614222972}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95b7094200176ce49867dcf95157b0dd, type: 3}
+  m_Script: {fileID: 11500000, guid: c4833b6907a8805488e66d966dddd1c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   displayNameToken: SM64_BBF_INTERACTABLE_MARIOTREE_NAME
@@ -96,9 +96,9 @@ MonoBehaviour:
   m_Script: {fileID: 871971028, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pickupIndex:
-    value: 0
+  useForPingHighlight: 0
   targetRenderer: {fileID: 8075470685706864619}
+  targetRendererList: []
   strength: 1
   highlightColor: 0
   CustomColor: {r: 1, g: 0, b: 1, a: 1}
@@ -115,11 +115,12 @@ MonoBehaviour:
   m_Script: {fileID: -1699741063, guid: 951ce57ad999ac1f040a4dceb5f8b763, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  forcedAnimatorAtStart: {fileID: 0}
   _modelTransform: {fileID: 7767109634190258884}
   modelVisibility: {fileID: 0}
   modelBaseTransform: {fileID: 0}
-  modelScaleCompensation: 1
   autoUpdateModelTransform: 1
+  compensateForInitialScale: 1
   dontDetatchFromParent: 0
   noCorpse: 0
   dontReleaseModelOnDeath: 0
@@ -128,6 +129,8 @@ MonoBehaviour:
   normalizeToFloor: 0
   normalSmoothdampTime: 0.1
   normalMaxAngleDelta: 90
+  shouldOverrideLogbookModel: 0
+  logbookOverrideBodyName: 
 --- !u!1 &2534691058678059246
 GameObject:
   m_ObjectHideFlags: 0

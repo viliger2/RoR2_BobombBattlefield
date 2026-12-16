@@ -1,4 +1,14 @@
 <details>
+<summary>1.3.2 </summary>
+
+* Fixed trees not being interactable.
+</details>
+<details>
+<summary>1.3.1 </summary>
+
+* Fixed sprites on new skin not disappearing on rails.
+</details>
+<details>
 <summary>1.3.0 </summary>
 
 * Fixed for HC.
